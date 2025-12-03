@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一支雞毛撣子 | 沉浸式閱讀</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- SVG 滤镜定义：用于制造线条的手绘粗糙感 -->
+    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
+        <defs>
+            <filter id="scribble" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" seed="5" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div id="immersive-container">
+        <!-- 叙事层：默认隐藏，点击“壹·輕便”后显示 -->
+        <aside id="narrative-sidebar">
+            <!-- 左侧第一段故事 -->
+            <div class="story-section left-section">
+                <div class="story-text">
+                    <p>1995年，秋。</p>
+                    <p>李秀蘭捏著皺巴巴的鈔票，走進鎮上的雜貨鋪。</p>
+                    <p>她要一個紅雙喜的搪瓷臉盆，</p>
+                    <p>明天，她就要嫁給城裏機械廠的周強了。</p>
+                    <p>這門親事是父母定的，談不上有感情，</p>
+                    <p>就是圖個城市戶口。</p>
+                </div>
+
+                <div class="goods-list">
+                    <!-- <div class="list-header">喜事置辦清單</div> -->
+                    <div class="goods-item">
+                        <img src="images/图6【双喜搪瓷盆·好事成双】.svg" alt="搪瓷臉盆" class="goods-img abstract-img">
+                        <span class="goods-price">紅雙喜搪瓷盆</span>
+                    </div>
+                    <div class="goods-item">
+                        <img src="images/图3【喜事三大件·永久牌自行车180元】.svg" alt="自行車" class="goods-img abstract-img">
+                        <span class="goods-price">永久牌自行車 · 180元</span>
+                    </div>
+                    <div class="goods-item">
+                        <img src="images/图4【喜事三大件·黑白电视机800元】.svg" alt="電視機" class="goods-img abstract-img">
+                        <span class="goods-price">黑白電視機 · 800元</span>
+                    </div>
+                    <div class="goods-item">
+                        <img src="images/图5【喜事三大件·电冰箱600元】.svg" alt="電冰箱" class="goods-img abstract-img">
+                        <span class="goods-price">電冰箱 · 600元</span>
+                    </div>
+                     <div class="goods-item">
+                        <img src="images/图2.svg" alt="雜物" class="goods-img abstract-img">
+                        <span class="goods-price">雜項開支</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中间第二段故事 -->
+            <div class="story-section center-section">
+                <div class="story-text highlight-text">
+                    <p>剛出店門，一個行街賣雞毛撣子的老頭堵在她面前。</p>
+                    <p>身上掛滿了雞毛撣子，其中一支毛是那樣的柔順發亮，</p>
+                    <p>像是潤了油。</p>
+                </div>
+            </div>
+
+            <!-- 右侧交互区域：老头与鸡毛掸子 -->
+            <div class="story-section right-section">
+                <div class="interactive-image-container" id="old-man-trigger">
+                    <!-- 图8作为背景氛围，图7作为交互主体 -->
+                    <img src="images/图8.svg" class="atmosphere-img" alt="">
+                    <img src="images/图7.svg" class="trigger-img" alt="老頭賣雞毛撣子">
+                </div>
+
+                <!-- 点击后出现的对话框 -->
+                <div class="dialogue-box" id="final-dialogue">
+                    <p>「姑娘，多配一個吧。」老頭聲音沙啞。</p>
+                    <p>「我不要。」李秀蘭攥緊臉盆想走。</p>
+                    <p>老頭卻強硬地把撣子塞進她臉盆裏，幾乎是用命令的語氣：</p>
+                    <p class="strong-text">「拿著！過日子，用得著！少不了它！」</p>
+                    <br>
+                    <p>他不要錢，推著車，吱吱呀呀消失在人群。</p>
+                    <p>李秀蘭看著那支沒點重量的雞毛撣子，心裏一陣憋悶，</p>
+                    <p>就像對這場婚姻......</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节二：扫灰 -->
+        <aside id="chapter-2" class="chapter-layer">
+            <!-- 阶段一：初始文本 -->
+            <div class="story-text-top-center">
+                <p>婚後的日子擠在筒子樓裏。</p>
+                <p>周強在廠裏三班倒，話少。</p>
+                <p>婆婆退休在家，眼神總帶著打量。</p>
+            </div>
+
+            <!-- 阶段一：恶婆婆 -->
+            <div class="evil-mother-container" id="evil-mother-trigger">
+                <img src="images/图12.svg" class="evil-mother-img" alt="惡婆婆">
+                <div class="click-hint">点击查看后续</div>
+            </div>
+
+            <!-- 阶段二：物件与对话 (默认隐藏) -->
+            <div class="chapter-2-content" id="chapter-2-details">
+                <!-- 物件组 -->
+                <div class="objects-container">
+                    <!-- 缝纫机场景 -->
+                    <div class="story-object-group">
+                        <img src="images/图9.svg" class="story-obj" alt="缝纫机">
+                        <div class="obj-text">
+                            <p>“看看這縫紉機上的灰！”婆婆用手指一抹，留下清晰的印子。</p>
+                            <p>李秀蘭默默拿起那支雞毛撣子，輕輕一拂，灰塵落下，機身光亮得像新的一樣。</p>
+                            <p>婆婆撇撇嘴，沒說話。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 收音机场景 -->
+                    <div class="story-object-group">
+                        <img src="images/图10.svg" class="story-obj" alt="收音机">
+                        <div class="obj-text">
+                            <p>“過了幾天，婆婆又指著高低櫃上擺著的收音機：“這木頭殼子都蒙塵了，不像話。”</p>
+                            <p>李秀蘭用撣子小心拂過。收音機突然刺啦響了一下，嚇了她一跳。</p>
+                            <p>婆婆在身後冷冷說：“手腳毛躁。”</p>
+                        </div>
+                    </div>
+
+                    <!-- 补充物件 (图11) - 移至中间 -->
+                    <div class="story-object-group center-screen-obj">
+                        <img src="images/图11.svg" class="story-obj" alt="其他物件">
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节三：敲打 -->
+        <aside id="chapter-3" class="chapter-layer">
+            <!-- 图15：移至屏幕中间 -->
+            <img src="images/图15.svg" class="chaos-img img-15" alt="混亂場景">
+
+            <!-- 场景一：打狗叙述 -->
+            <div class="chaos-container">
+                <div class="story-text-chaos">
+                    <p>周強下崗了。他開始喝酒，脾氣也變了。</p>
+                    <p>一晚，他醉醺醺回來，家裏養的土狗湊過去搖尾巴，不知怎麼惹了他。</p>
+                    <p>他紅著眼，抄起牆角的雞毛撣子就往狗身上抽。</p>
+                    <p>狗淒厲地叫著躲閃，白色的羽毛劃破空氣，發出令人心慌的嗖嗖聲。</p>
+                </div>
+                
+                <!-- 氛围图片组 -->
+                <div class="chaos-images">
+                    <img src="images/图13.svg" class="chaos-img img-13" alt="壓抑氛圍">
+                </div>
+            </div>
+
+            <!-- 场景二：门后的李秀兰 -->
+            <div class="door-scene">
+                <!-- 假设图14是门或相关意象 -->
+                <div class="door-wrapper">
+                    <img src="images/图14.svg" class="door-img" alt="門">
+                    <div class="door-text">
+                        <p>李秀蘭躲在門後，沒敢出聲。</p>
+                        <p>那晚，她隱約覺得，</p>
+                        <p>撣子打的不是狗，而是她......</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节四：蓬松 -->
+        <aside id="chapter-4" class="chapter-layer">
+            <!-- 图17：绝对居中 -->
+            <img src="images/图17.svg" class="img-chaos-center" alt="混亂">
+
+            <div class="chapter-content-wrapper">
+                <!-- 左侧图片：图16 -->
+                <img src="images/图16.svg" class="img-stall-left" alt="擺地攤">
+
+                <!-- 文本 -->
+                <div class="story-text-side">
+                    <p>她懷孕了。反應重，沒法找正式工作。</p>
+                    <p>為了攢奶粉錢，她批了些襪子、頭繩，在街邊擺地攤。</p>
+                    <p>出門前，她下意識帶上了那支雞毛撣子，用它撣去塑膠布上的灰塵。</p>
+                    <br>
+                    <p>奇怪，她的攤子前人流似乎總比別人多些。</p>
+                    <p>城管來的哨聲響起，旁邊攤主手忙腳亂，</p>
+                    <p>她卻總能提前那麼幾秒察覺，利索地卷起東西躲進小巷。</p>
+                    <p>那支撣子靜靜躺在包袱裏，羽毛油亮。</p>
+                </div>
+
+                <!-- 右侧剩余图片 (图18) -->
+                <div class="collage-container">
+                    <!-- 包袱里的掸子 -->
+                    <img src="images/图18.svg" class="collage-img img-hidden" alt="包袱裡的撣子">
+                    <img src="images/图18（可以点它有音效嘛）.svg" class="collage-img img-hidden" alt="包袱裡的撣子">
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节五：掉毛 -->
+        <aside id="chapter-5" class="chapter-layer">
+            <!-- 阶段一：全屏隐形触发器 -->
+            <div id="chapter-5-trigger" class="full-screen-trigger"></div>
+
+            <!-- 阶段二：内容展示 -->
+            <div id="chapter-5-content">
+                <!-- 掉落的羽毛 (图22) -->
+                <div class="feather-container">
+                    <img src="images/图22.svg" class="feather-img f1" alt="羽毛">
+                    <img src="images/图22.svg" class="feather-img f2" alt="羽毛">
+                    <img src="images/图22.svg" class="feather-img f3" alt="羽毛">
+                </div>
+
+                <div class="chapter-5-layout">
+                    <!-- 上半部分：打手心与试卷 -->
+                    <div class="top-scene">
+                        <div class="text-block">
+                            <p>兒子小雨的數學試卷攤在桌上：10分。</p>
+                            <p>周強抄起雞毛撣子，拉過那只小手。三下，清脆扎實。</p>
+                            <p>羽毛在劇烈的顫抖中脫落了幾根，小雨的手心迅速起了一片紅。</p>
+                        </div>
+                        <img src="images/图21.svg" class="scene-img img-21" alt="試卷與懲罰">
+                    </div>
+
+                    <!-- 中间：满分卷与讽刺 -->
+                    <div class="middle-scene">
+                        <img src="images/图20.svg" class="scene-img img-19" alt="滿分試卷">
+                        <div class="text-block highlight">
+                            <p>第二天，小雨竟真的拿回一張滿分卷子。</p>
+                            <p>周強把兩張卷子並排放在一起，醒目的只能看見那晃眼的100分：</p>
+                            <p class="dialogue">“看見沒？立竿見影。”</p>
+                        </div>
+                    </div>
+
+                    <!-- 底部：静静的掸子 -->
+                    <div class="bottom-scene">
+                        <div class="text-block">
+                            <p>李秀蘭看著那根撣子。昨天掉落的那幾根羽毛還在地上，輕盈得沒有任何分量。</p>
+                            <p>牆角的撣子靜靜立著，羽毛蓬鬆，仿佛從未沾染過哭聲。</p>
+                        </div>
+                        <img src="images/图19.svg" class="scene-img img-20" alt="牆角的撣子">
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节六：清净 -->
+        <aside id="chapter-6" class="chapter-layer">
+            <div class="chapter-6-layout">
+                <!-- 左侧文本 -->
+                <div class="text-side left-text">
+                    <p>家裏似乎越來越依賴這支撣子。</p>
+                    <p>它拂過電視機的雪花，畫面會清晰片刻；</p>
+                    <p>拂過周強醉酒嘔吐的污漬，氣味散得快些；</p>
+                    <p>拂過小雨摔破的膝蓋，傷口好像沒那麼疼了。</p>
+                    <p>它依舊烏亮柔軟。</p>
+                </div>
+
+                <!-- 中间图片 -->
+                <div class="center-image-container">
+                    <img src="images/图23.svg" class="clean-img" alt="清淨與守護">
+                </div>
+
+                <!-- 右侧文本 -->
+                <div class="text-side right-text">
+                    <p>周強喝酒更凶了，身體也垮了。</p>
+                    <p>他開始對李秀蘭呼來喝去，有時還推搡。</p>
+                    <p>一次，他揚手要打她，腳下卻莫名其妙被那支掉在地上的雞毛撣子絆倒，重重摔在地上，半天爬不起來。</p>
+                    <p>他罵罵咧咧，說這撣子邪門。</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 章节七：掸霉运 -->
+        <aside id="chapter-7" class="chapter-layer">
+            <div class="chapter-7-container">
+                <!-- 序列图片容器 -->
+                <div class="sequence-images">
+                    <!-- 阶段1：图27 -->
+                    <img src="images/图27.svg" class="seq-img img-27 active" alt="阶段一">
+                    
+                    <!-- 阶段2：图24, 25, 26 -->
+                    <!-- 这里的24, 25, 26 会依次出现，最终定格在26 -->
+                    <img src="images/图24.svg" class="seq-img img-24" alt="阶段二">
+                    <img src="images/图25.svg" class="seq-img img-25" alt="阶段三">
+                    <div class="final-stage-wrapper">
+                        <img src="images/图26.svg" class="seq-img img-26" alt="阶段四">
+                        <!-- 滚动文本覆盖层 -->
+                        <div class="scrolling-text-overlay">
+                            <div class="scrolling-content">
+                                <p>現在，家裏主要靠李秀蘭擺攤支撐。周強蜷縮在舊沙發裏，像一件蒙塵的傢俱。</p>
+                                <p>今天，李秀蘭決定大掃除。她用撣子拂過窗櫺，拂過櫃頂，拂過他們二人的結婚照。</p>
+                                <p>最後，她站到丈夫面前。他睡著了，打著鼾，眉頭緊鎖。</p>
+                                <p>她舉起雞毛撣子，像舉行一個儀式。柔軟的羽毛在夕陽餘暉中，泛著奇異的光。</p>
+                                <p>她輕輕揮動，撣子拂過周強的啤酒肚，拂過他油膩的衣領，拂過他的大肉鼻子。</p>
+                                <p>像拂去一件舊物上積攢了太久的灰塵。</p>
+                                <p>她在想，這次，它能拂去什麼？</p>
+                                <p>周強的鼾聲，微弱下去，停了......</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 背景主体层与交互层容器 -->
+        <div id="artifact-wrapper">
+            <!-- 背景主体层：鸡毛掸子图 -->
+            <img id="main-artifact" src="images/图1.svg" alt="一支雞毛撣子速写">
+            
+            <!-- 交互层：放置标签 -->
+            <div id="interaction-layer">
+                <!-- 标签将通过 JS 动态插入 -->
+            </div>
+        </div>
+
+        <!-- 底部标题 -->
+        <!-- <h1 id="footer-title">一支雞毛撣子</h1> -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

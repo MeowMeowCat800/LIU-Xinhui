@@ -1,0 +1,1111 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;400;600;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap'); /* 备用书法字体 */
+
+:root {
+    --bg-color: #fdfdfd; /* 极致白，带一点点纸张的暖色，避免刺眼 */
+    --ink-color: #2b2b2b; /* 墨色，非纯黑 */
+    --hover-color: #000000;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--ink-color);
+    font-family: 'Noto Serif TC', serif;
+    overflow: hidden; /* 沉浸式，无滚动条 */
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: crosshair; /* 增加一种精确寻找线索的感觉 */
+}
+
+/* 主容器 */
+#immersive-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 鸡毛掸子包装器 - 限制标签范围 */
+#artifact-wrapper {
+    position: relative;
+    height: 85vh; /* 高度由视口决定 */
+    width: auto; /* 宽度由图片决定 */
+    display: inline-block; /* 让容器包裹图片 */
+    transition: margin 0.8s ease, opacity 0.8s ease;
+    z-index: 1;
+}
+
+/* 鸡毛掸子主体图 */
+#main-artifact {
+    width: auto;
+    height: 100%; /* 充满包装器 */
+    display: block;
+    opacity: 0.9;
+    pointer-events: none; /* 让鼠标事件穿透到下方的线条层 */
+    filter: contrast(1.1) grayscale(100%); /* 确保单色风格 */
+    mix-blend-mode: multiply;
+}
+
+/* 绘图层 (Canvas/SVG Overlay) */
+#sketch-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none; /* 线条视觉层 */
+}
+
+/* 交互区域层 - 必须穿透点击，否则会挡住下面的叙事层 */
+#interaction-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none; /* 关键修复：让点击穿透 */
+}
+
+/* 标签容器 - 恢复点击 */
+.clue-label {
+    position: absolute;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    user-select: none;
+    padding: 10px;
+    pointer-events: auto; /* 关键：子元素恢复点击 */
+}
+
+/* 标签文字风格 */
+.clue-text {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 600;
+    color: var(--ink-color);
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+    position: relative;
+}
+
+/* 序号风格 (壹、贰...) */
+.clue-index {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 1.5em;
+    margin-bottom: 0.5em;
+    display: inline-block;
+}
+
+/* 内容风格 (輕便、掃灰...) */
+.clue-content {
+    font-size: 1.2em;
+    font-weight: 300;
+}
+
+/* 悬停状态 - 夸张放大 */
+.clue-label:hover {
+    z-index: 20;
+    transform: scale(1.5); /* 夸张放大 */
+}
+
+.clue-label:hover .clue-text {
+    color: var(--hover-color);
+    font-weight: 900;
+}
+
+/* 底部大标题 */
+#footer-title {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.5em;
+    opacity: 0.8;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* SVG 线条样式 */
+.guide-line {
+    stroke: var(--ink-color);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    /* 模拟手绘的虚线感 */
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
+}
+
+.guide-line.hovered {
+    stroke-width: 3;
+    opacity: 1;
+    filter: url(#scribble); /* 应用手绘滤镜 */
+}
+
+/* 响应式微调 */
+@media (max-width: 768px) {
+    .clue-label {
+        writing-mode: horizontal-tb; /* 手机端横排可能更好读，或者保持竖排调整大小 */
+        transform: scale(0.8);
+    }
+    #main-artifact {
+        height: 60vh;
+    }
+}
+
+/* 叙事层布局 - 改为全屏覆盖层 */
+#narrative-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%; /* 扩展到全屏 */
+    height: 100%;
+    z-index: 4;
+    pointer-events: none; /* 默认穿透，让用户能点到下面的标签 */
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+/* 激活状态：显示叙事层，开启点击交互 */
+#narrative-sidebar.visible {
+    opacity: 1;
+    pointer-events: auto; 
+}
+
+/* 通用故事区块 */
+.story-section {
+    position: absolute;
+    transition: all 0.8s ease;
+}
+
+/* 左侧区域 */
+.left-section {
+    top: 0;
+    left: 0;
+    width: 300px;
+    height: 100%;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(to right, rgba(253,253,253,0.9), rgba(253,253,253,0)); /* 渐变背景防遮挡 */
+}
+
+/* 中间区域 */
+.center-section {
+    bottom: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 400px;
+}
+
+.highlight-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    text-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+
+/* 右侧区域 */
+.right-section {
+    top: 15%;
+    right: 10%;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1000; /* 确保在最上层 */
+    pointer-events: none; /* 容器本身穿透，让内部元素决定 */
+}
+
+.interactive-image-container {
+    position: relative;
+    width: 250px; /* 确保足够大 */
+    height: 400px;
+    cursor: pointer;
+    pointer-events: auto; /* 容器接收点击 */
+    z-index: 1001;
+}
+
+.atmosphere-img {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 300px;
+    opacity: 0.3;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.trigger-img {
+    position: relative;
+    width: 100%;
+    min-height: 300px; /* 防止 SVG 塌陷 */
+    /* background-color: rgba(255, 0, 0, 0.1); 调试背景，确认点击区域 */
+    height: auto;
+    display: block;
+    z-index: 10;
+    transition: transform 0.3s ease;
+    filter: sepia(0.5) contrast(1.1);
+    pointer-events: auto;
+}
+
+.dialogue-box {
+    margin-top: 20px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    pointer-events: auto; /* 确保对话框本身可以交互 */
+    max-width: 300px;
+    position: relative;
+    z-index: 1002; /* 必须比图片高 */
+}
+
+.dialogue-box.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.strong-text {
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: #000;
+    margin-top: 5px;
+}
+
+
+
+/* ====================
+   第二章：扫灰 样式
+   ==================== */
+
+#chapter-2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000; /* 与第一章同级，后点击的覆盖 */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color); /* 白底背景，遮住下面 */
+}
+
+#chapter-2.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 中间顶部文本 */
+.story-text-top-center {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    line-height: 2;
+    color: #333;
+    width: 60%;
+    z-index: 10;
+}
+
+/* 恶婆婆容器 */
+.evil-mother-container {
+    position: absolute;
+    right: 10%;
+    top: 30%;
+    width: 250px;
+    cursor: pointer;
+    z-index: 20;
+    transition: transform 0.3s ease;
+}
+
+.evil-mother-container:hover {
+    transform: scale(1.05);
+}
+
+.evil-mother-img {
+    width: 100%;
+    height: auto;
+    filter: contrast(1.2) sepia(0.3);
+    /* 搞笑动效：轻微摇头 */
+    animation: headShake 3s infinite ease-in-out;
+}
+
+@keyframes headShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+}
+
+/* 第二阶段内容容器 */
+.chapter-2-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+    z-index: 15;
+    padding: 100px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* 物件在下方 */
+}
+
+.chapter-2-content.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 物件容器 */
+.objects-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 50px;
+    margin-bottom: 50px;
+}
+
+.story-object-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 300px;
+    text-align: justify;
+}
+
+.story-obj {
+    height: 150px;
+    width: auto;
+    margin-bottom: 20px;
+    filter: grayscale(100%);
+    transition: all 0.5s ease;
+}
+
+.story-object-group:hover .story-obj {
+    filter: grayscale(0%);
+    transform: scale(1.1);
+}
+
+/* 特殊定位：图11居中显示 */
+.center-screen-obj {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    width: auto;
+    max-width: none; /* 解除限制以便展示 */
+}
+
+.center-screen-obj .story-obj {
+    height: auto;
+    width: 300px; /* 稍微大一点 */
+    max-height: 40vh;
+}
+
+.obj-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #555;
+    transform: rotate(-2deg);
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 5px;
+    display: inline-block;
+    width: fit-content;
+}
+
+.goods-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.5s ease;
+}
+
+.goods-item:nth-child(odd) {
+    transform: translateX(10px);
+}
+.goods-item:nth-child(even) {
+    transform: translateX(-5px);
+}
+
+.abstract-img {
+    width: 80px;
+    height: auto;
+    filter: grayscale(100%) contrast(1.2);
+    opacity: 0.6; 
+    mix-blend-mode: multiply;
+    transition: all 0.4s ease;
+}
+
+.goods-price {
+    font-size: 0.8rem;
+    color: #666;
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.goods-item:hover .abstract-img {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: grayscale(0%);
+}
+
+/* 主体动画：初始状态居中，添加类后右移 */
+#artifact-wrapper {
+    margin-left: 0;
+}
+
+body.mode-story #artifact-wrapper {
+    margin-left: 200px; /* 激活故事模式时右移 */
+    opacity: 0.8; /* 稍微变淡一点，让文字更突出 */
+}
+
+@media (max-width: 1024px) {
+    body.mode-story #artifact-wrapper {
+        margin-left: 0;
+        opacity: 0.3;
+    }
+    #narrative-sidebar {
+        width: 100%;
+        background: rgba(253, 253, 253, 0.95);
+    }
+}
+
+/* ====================
+   第三章：敲打 样式
+   ==================== */
+
+#chapter-3 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000; /* 覆盖其他 */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color);
+}
+
+#chapter-3.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 混乱场景容器 */
+.chaos-container {
+    position: relative;
+    width: 100%;
+    height: 60%;
+    padding: 50px;
+}
+
+.story-text-chaos {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #333;
+    width: 45%;
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    z-index: 10;
+}
+
+.chaos-images {
+    position: absolute;
+    top: 10%;
+    right: 10%;
+    width: 40%;
+    height: 100%;
+}
+
+.chaos-img {
+    position: absolute;
+    transition: all 0.5s ease;
+    filter: grayscale(100%) contrast(1.2);
+}
+
+/* 营造混乱感 */
+.img-15 {
+    width: 400px; /* 稍微加大 */
+    top: 50%;
+    left: 50%;
+    right: auto; /* 覆盖原来的 right */
+    transform: translate(-50%, -50%) rotate(15deg); /* 居中并倾斜 */
+    opacity: 0.8;
+    z-index: 15; /* 提高层级 */
+}
+
+.img-13 {
+    width: 250px;
+    top: 150px;
+    right: 0;
+    transform: rotate(-10deg);
+    opacity: 0.6;
+    z-index: 5;
+}
+
+/* 门后场景 */
+.door-scene {
+    position: absolute;
+    bottom: 5%;
+    left: 5%;
+    width: 550px; /* 放大图14 (原来是400px) */
+    z-index: 20;
+}
+
+.door-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.door-img {
+    width: 100%;
+    height: auto;
+    opacity: 0.9;
+    filter: sepia(0.4);
+}
+
+/* 门上文字：浮在图片之上 */
+.door-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    text-align: center;
+    color: #fff; /* 假设门是深色的，用白色文字 */
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8); /* 确保可读性 */
+    font-size: 1.2rem;
+    line-height: 2;
+    font-weight: 600;
+    opacity: 0; /* 初始隐藏 */
+    animation: fadeInText 2s ease forwards;
+    animation-delay: 1s; /* 延迟出现 */
+}
+
+@keyframes fadeInText {
+    from { opacity: 0; transform: translate(-50%, -40%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+
+/* ====================
+   第四章：蓬松 样式
+   ==================== */
+
+#chapter-4 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color);
+}
+
+#chapter-4.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.chapter-content-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 50px;
+}
+
+.story-text-side {
+    width: 40%;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #333;
+    text-align: justify;
+}
+
+.collage-container {
+    position: relative;
+    width: 50%;
+    height: 80%;
+}
+
+.collage-img {
+    position: absolute;
+    transition: all 0.5s ease;
+    filter: grayscale(100%) contrast(1.1);
+}
+
+/* 图片布局 */
+.img-chaos-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(10deg);
+    width: 300px;
+    z-index: 10; /* 放在最上层或中间层 */
+    opacity: 0.6;
+    filter: grayscale(100%) contrast(1.2);
+}
+
+.img-stall-left {
+    width: 250px;
+    height: auto;
+    margin-right: 30px; /* 与文字的间距 */
+    opacity: 0.9;
+    filter: grayscale(100%);
+    transition: all 0.5s ease;
+}
+
+/* 旧类保留或清理，img-stall和img-chaos不再使用，但为了兼容先保留样式定义但不应用 */
+.img-stall {
+    width: 300px;
+    bottom: 10%;
+    left: 10%;
+    opacity: 0.8;
+    z-index: 5;
+}
+
+.img-chaos {
+    width: 250px;
+    top: 10%;
+    right: 10%;
+    opacity: 0.5;
+    transform: rotate(10deg);
+    z-index: 4;
+}
+
+.img-hidden {
+    width: 200px;
+    top: 40%;
+    left: 35%;
+    opacity: 1;
+    z-index: 10;
+    filter: grayscale(0%) sepia(0.2); /* 突出主体 */
+    animation: floaty 4s infinite ease-in-out;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    border-radius: 10px; /* 柔和一点 */
+}
+
+
+/* ====================
+   第五章：掉毛 样式
+   ==================== */
+
+#chapter-5 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color);
+}
+
+#chapter-5.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 全屏触发器 */
+.full-screen-trigger {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2005; /* 最高层级，拦截第一次点击 */
+    cursor: pointer;
+    /* background: rgba(255,0,0,0.1); 调试用 */
+}
+
+/* 内容层 */
+#chapter-5-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+    z-index: 2001;
+    padding: 40px;
+    overflow: hidden; /* 防止羽毛溢出 */
+}
+
+#chapter-5-content.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 羽毛动画 */
+.feather-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2010;
+}
+
+.feather-img {
+    position: absolute;
+    width: 50px;
+    opacity: 0;
+}
+
+/* 激活时才播放动画 */
+#chapter-5-content.visible .f1 {
+    left: 20%;
+    animation: featherDrop 4s ease-out forwards;
+}
+#chapter-5-content.visible .f2 {
+    left: 50%;
+    animation: featherDrop 5s ease-out forwards;
+    animation-delay: 0.5s;
+}
+#chapter-5-content.visible .f3 {
+    left: 80%;
+    animation: featherDrop 4.5s ease-out forwards;
+    animation-delay: 0.2s;
+}
+
+
+@keyframes featherDrop {
+    0% { top: -10%; opacity: 0; transform: rotate(0deg); }
+    10% { opacity: 1; }
+    100% { top: 80%; opacity: 0.8; transform: rotate(360deg) translateX(20px); }
+}
+
+/* ====================
+   第六章：清净 样式
+   ==================== */
+
+#chapter-6 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color);
+}
+
+#chapter-6.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.chapter-6-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0 50px;
+}
+
+.text-side {
+    width: 30%;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #333;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s ease;
+}
+
+.left-text { text-align: right; }
+.right-text { text-align: left; }
+
+#chapter-6.visible .text-side { opacity: 1; transform: translateY(0); transition-delay: 0.5s; }
+
+.center-image-container {
+    width: 35%;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 1.2s ease;
+}
+
+#chapter-6.visible .center-image-container { opacity: 1; transform: scale(1); }
+
+.clean-img {
+    width: 100%;
+    height: auto;
+    filter: contrast(1.1) brightness(1.05);
+    drop-shadow: 0 0 20px rgba(200, 230, 255, 0.3); /* 淡蓝色光晕 */
+}
+
+/* 布局 */
+.chapter-5-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.top-scene, .middle-scene, .bottom-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s ease;
+}
+
+#chapter-5-content.visible .top-scene { opacity: 1; transform: translateY(0); transition-delay: 0.5s; }
+#chapter-5-content.visible .middle-scene { opacity: 1; transform: translateY(0); transition-delay: 1.5s; }
+#chapter-5-content.visible .bottom-scene { opacity: 1; transform: translateY(0); transition-delay: 2.5s; }
+
+.scene-img {
+    height: 180px;
+    width: auto;
+    filter: grayscale(100%);
+}
+
+.text-block {
+    max-width: 400px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #333;
+}
+
+.highlight {
+    border-left: 3px solid #d00; /* 红色强调 */
+    padding-left: 15px;
+}
+
+.dialogue {
+    font-weight: 900;
+    font-size: 1.2rem;
+    margin-top: 10px;
+}
+
+.list-header {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+    color: #555;
+    transform: rotate(-2deg);
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 5px;
+    display: inline-block;
+    width: fit-content;
+}
+
+/* ====================
+   第七章：掸霉运 样式
+   ==================== */
+
+#chapter-7 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-color: var(--bg-color);
+}
+
+#chapter-7.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.chapter-7-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.sequence-images {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.seq-img {
+    position: absolute;
+    max-width: 80%;
+    max-height: 80%;
+    width: auto;
+    height: auto;
+    opacity: 0;
+    transition: opacity 1.5s ease, transform 1.5s ease;
+    filter: grayscale(100%);
+}
+
+.seq-img.active {
+    opacity: 1;
+    z-index: 10;
+}
+
+/* 阶段控制 */
+.img-27.active { z-index: 10; }
+.img-24.active { z-index: 20; }
+.img-25.active { z-index: 30; }
+
+/* 最终阶段容器 */
+.final-stage-wrapper {
+    position: absolute;
+    width: auto;
+    height: 80vh; /* 基于视口高度 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    z-index: 40;
+    transition: all 2s ease;
+    transform: scale(0.8);
+}
+
+.final-stage-wrapper.active {
+    opacity: 1;
+    transform: scale(1.5); /* 夸张的大 */
+}
+
+.img-26 {
+    height: 100%;
+    width: auto;
+    opacity: 1; /* Wrapper控制整体透明度 */
+    position: relative;
+}
+
+/* 滚动文字覆盖层 */
+.scrolling-text-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end; /* 从底部开始 */
+    mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+.scrolling-content {
+    width: 120%; /* 文字宽度比图片宽一些 */
+    color: #fff; /* 假设图片较深，或者加阴影 */
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.9rem; /* 字体小一点，以免太拥挤 */
+    line-height: 2;
+    font-weight: 600;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+/* 动画：文字上浮 */
+.final-stage-wrapper.active .scrolling-content {
+    animation: scrollUpText 25s linear forwards;
+    animation-delay: 1.5s; /* 等图片变大后再出文字 */
+}
+
+@keyframes scrollUpText {
+    0% {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+    5% {
+        opacity: 1;
+    }
+    95% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-150%);
+    }
+}
+
+/* 针对小屏幕的调整 */
+@media (max-width: 768px) {
+    .final-stage-wrapper.active {
+        transform: scale(1); /* 手机上不要太大 */
+        width: 100%;
+    }
+    .img-26 {
+        width: 100%;
+        height: auto;
+    }
+    .scrolling-content {
+        font-size: 0.8rem;
+        width: 90%;
+    }
+}
+
+/* ====================
+   全局交互：鼠标样式
+   章节2-7 (mode-clean) 统一使用鸡毛掸子
+   ==================== */
+body.mode-clean,
+body.mode-clean * {
+    cursor: url('images/鸡毛掸子.png') 0 0, auto !important;
+}
